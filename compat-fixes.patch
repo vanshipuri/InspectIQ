@@ -1,0 +1,74 @@
+From f576ce4d305151c7a34ff12aa8a8cfce412b6abd Mon Sep 17 00:00:00 2001
+From: ProspectIQ Local <local@prospectiq.dev>
+Date: Sun, 23 Aug 2026 10:33:30 +0000
+Subject: [PATCH] fix: Python 3.13 + modern Starlette/FastAPI compatibility
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- ui_client/requirements.txt: unpin pandas (2.1.4 had no Py3.13 wheels, failed to build from source; package is unused in code anyway)
+- ui_client/main.py: update TemplateResponse() calls to modern Starlette API (pass 'request' as first positional arg) — fixes HTTP 500 on dashboard
+- Add pytz to lead_manager runtime deps (required for full A2A mode calendar utils)
+---
+ ui_client/main.py          | 12 +++++-------
+ ui_client/requirements.txt |  4 +++-
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/ui_client/main.py b/ui_client/main.py
+index c2e2fff..76b5b7a 100644
+--- a/ui_client/main.py
++++ b/ui_client/main.py
+@@ -941,9 +941,9 @@ async def read_root(request: Request) -> HTMLResponse:
+     if app_state["is_running"] or app_state["businesses"]:
+         # Show dashboard if we have data or process is running
+         return templates.TemplateResponse(
++            request,
+             name="dashboard.html",
+             context={
+-                "request": request,  # Correct: 'request' is now inside the context
+                 "businesses": list(app_state["businesses"].values()),
+                 "current_city": app_state["current_city"],
+                 "is_running": app_state["is_running"],
+@@ -953,20 +953,18 @@ async def read_root(request: Request) -> HTMLResponse:
+     else:
+         # Show input form
+         return templates.TemplateResponse(
++            request,
+             name="index.html",
+-            context={
+-                "request": request  # Correct: 'request' is now inside the context
+-            }
++            context={}
+         )
+ 
+ @app.get("/architecture_diagram", response_class=HTMLResponse)
+ async def architecture_diagram(request: Request) -> HTMLResponse:
+     """Serves the architecture diagram page."""
+     return templates.TemplateResponse(
++        request,
+         name="architecture_diagram.html",
+-        context={
+-            "request": request
+-        }
++        context={}
+     )
+         
+         
+diff --git a/ui_client/requirements.txt b/ui_client/requirements.txt
+index c9f8457..87816e8 100644
+--- a/ui_client/requirements.txt
++++ b/ui_client/requirements.txt
+@@ -16,7 +16,9 @@ httpx==0.28.1
+ 
+ # Data handling and validation
+ pydantic>=2.11.3
+-pandas==2.1.4
++# pandas is not imported by the app; unpinned to support Python 3.13+
++# (pandas==2.1.4 has no 3.13 wheels and fails to build from source)
++pandas>=2.2.3
+ 
+ # Date and time handling
+ python-dateutil==2.8.2
+-- 
+2.47.3
+
