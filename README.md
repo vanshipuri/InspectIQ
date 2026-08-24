@@ -1,4 +1,4 @@
-# ProspectIQ – AI-Powered SDR Agent System
+# InspectIQ – AI-Powered SDR Agent System
 
 A comprehensive AI-powered Sales Development Representative (SDR) system built with multi-agent architecture for automated lead generation, research, proposal generation, and outreach.
 
